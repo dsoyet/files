@@ -284,13 +284,16 @@ impl Files {
         if browser {
             ensure!(html(path), "Select an HTML file");
         }
-        let mut child = Command::new(if browser {
+        Self::spawn(Command::new(if browser {
             "/usr/bin/chromium"
         } else {
             "/usr/bin/zed"
         })
-        .arg(Self::uri(path)?)
-        .spawn()?;
+        .arg(Self::uri(path)?))
+    }
+
+    fn spawn(command: &mut Command) -> Result<()> {
+        let mut child = command.spawn()?;
         std::thread::spawn(move || {
             let _ = child.wait();
         });
@@ -416,7 +419,9 @@ impl Files {
                 item.validate(false)?;
                 self.launch(key == Key::B, &item.path)?;
             }
-            (true, Key::T) if manager => self.launch(false, &self.folder)?,
+            (true, Key::T) if manager => {
+                Self::spawn(Command::new("/usr/bin/terminal").arg(ops::resolve(&self.folder)?))?
+            }
             _ => (),
         }
         self.reveal = true;
