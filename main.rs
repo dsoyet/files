@@ -319,6 +319,12 @@ impl Files {
             return self.navigate(&item.path, None);
         }
         match self.dialog.mode {
+            Mode::Manage if item.path.extension().is_some_and(|ext| {
+                ["mp4", "mkv", "webm"].iter().any(|s| ext.eq_ignore_ascii_case(std::ffi::OsStr::new(s)))
+            }) => {
+                ensure!(item.meta.is_file(), "Select a video file");
+                Self::spawn(Command::new("/usr/bin/player").arg(&item.path))
+            }
             Mode::Manage => self.launch(html(&item.path), &item.path),
             Mode::Open => self.accept(ctx, vec![item]),
             Mode::Save => {
