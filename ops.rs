@@ -46,6 +46,33 @@ pub fn resolve(path: &Path) -> Result<PathBuf> {
     Ok(fs::read_link(at(&fd))?)
 }
 
+// An empty marker records the manager preference without touching picker state.
+pub fn show_hidden(config: &Path) -> bool {
+    fs::symlink_metadata(config.join("files/show-hidden"))
+        .is_ok_and(|m| m.is_file() && m.len() == 0)
+}
+
+pub fn set_hidden(config: &Path, enabled: bool) -> Result<()> {
+    if show_hidden(config) == enabled {
+        return Ok(());
+    }
+    let folder = config.join("files");
+    if enabled {
+        fs::DirBuilder::new()
+            .mode(0o700)
+            .recursive(true)
+            .create(config)?;
+        if !folder.try_exists()? {
+            create(config, "files", true)?;
+        }
+        create(&folder, "show-hidden", false)?;
+    } else {
+        let dir = directory(&folder)?;
+        fs::remove_file(at(&dir).join("show-hidden"))?;
+    }
+    Ok(())
+}
+
 pub fn create(path: &Path, name: &str, folder: bool) -> Result<()> {
     let dir = directory(path)?;
     let dest = at(&dir).join(leaf(name)?);
@@ -226,6 +253,12 @@ mod tests {
         assert!(item.transfer(&subdir, "copy.txt", false).is_err());
         item.transfer(&subdir, "moved", true)?;
         assert!(item.remove().is_err());
+        assert!(!show_hidden(&subdir));
+        set_hidden(&subdir, true)?;
+        assert!(show_hidden(&subdir));
+        set_hidden(&subdir, false)?;
+        assert!(!show_hidden(&subdir));
+        fs::remove_dir(subdir.join("files"))?;
         let moved = Entry::load(subdir.join("moved"))?;
         moved.transfer(&subdir, "renamed", true)?;
         symlink(&subdir, dir.join("link"))?;

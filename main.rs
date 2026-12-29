@@ -74,6 +74,7 @@ struct Files {
     cursor: usize,
     marks: BTreeSet<usize>,
     hidden: bool,
+    config: Option<PathBuf>,
     clipboard: Option<(bool, Vec<Entry>)>,
     edit: Option<Edit>,
     text: String,
@@ -107,7 +108,14 @@ impl Files {
                 ops::resolve(&home)
             }
         })?;
-        let rows = ops::list(&folder, &dialog, false)?;
+        let config = (dialog.mode == Mode::Manage).then(|| {
+            env::var_os("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .filter(|path| path.is_absolute())
+                .unwrap_or_else(|| home.join(".config"))
+        });
+        let hidden = config.as_deref().is_some_and(ops::show_hidden);
+        let rows = ops::list(&folder, &dialog, hidden)?;
         let mut files = Self {
             dialog,
             parent,
@@ -116,7 +124,8 @@ impl Files {
             rows,
             cursor: 0,
             marks: BTreeSet::new(),
-            hidden: false,
+            hidden,
+            config,
             clipboard: None,
             edit: None,
             text: String::new(),
@@ -367,6 +376,10 @@ impl Files {
             (true, Key::H) => {
                 self.hidden = !self.hidden;
                 self.reload(None)?;
+                if let Some(config) = &self.config {
+                    ops::set_hidden(config, self.hidden)
+                        .context("Cannot save visibility setting")?;
+                }
             }
             (_, Key::Tab) if !self.dialog.filters.is_empty() => {
                 self.dialog.filter = (self.dialog.filter + 1) % self.dialog.filters.len();

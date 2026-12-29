@@ -108,7 +108,11 @@ impl Files {
                 && ui.input(|i| {
                     i.key_pressed(Key::Tab)
                         || i.key_pressed(Key::ArrowDown)
-                        || (i.modifiers.ctrl && i.key_pressed(Key::L))
+                        || i.events.iter().any(|e| {
+                            matches!(e, egui::Event::Key {
+                            key: Key::L, pressed:true, modifiers, ..
+                        } if modifiers.ctrl)
+                        })
                 })
             {
                 self.dialog.name = self.text.clone();
