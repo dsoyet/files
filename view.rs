@@ -208,7 +208,7 @@ impl Files {
         } else {
             match self.dialog.mode {
                 Mode::Manage => {
-                    "Enter  Open     Space  Mark     Ctrl+L  Path     Backspace  Up     Ctrl+H  Hidden     F5  Refresh\nCtrl+N  New file     Ctrl+Shift+N  Folder     F2  Rename     Ctrl+C/X/V  Copy/Cut/Paste     Del  Delete\nCtrl+E  Zed     Ctrl+T  Terminal here     Esc  Quit"
+                    "Enter  Open     Space  Mark     Ctrl+L  Path     Backspace  Up     Ctrl+H  Hidden     F5  Refresh\nCtrl+N  New file     Ctrl+Shift+N  Folder     F2  Rename     Ctrl+C/X/V  Copy/Cut/Paste     Del  Delete\nCtrl+T  Terminal here     Esc  Quit"
                 }
                 Mode::Directory => {
                     "Enter  Browse     Ctrl+Enter  Choose marked or current folder     Ctrl+L  Path     Esc  Cancel"

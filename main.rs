@@ -280,10 +280,6 @@ impl Files {
         }
     }
 
-    fn launch(&self, path: &Path) -> Result<()> {
-        Self::spawn(Command::new("zed").arg(Self::uri(path)?))
-    }
-
     fn spawn(command: &mut Command) -> Result<()> {
         let mut child = command.spawn()?;
         std::thread::spawn(move || {
@@ -317,7 +313,7 @@ impl Files {
                 ensure!(item.meta.is_file(), "Select a video file");
                 Self::spawn(Command::new("player").arg(&item.path))
             }
-            Mode::Manage => self.launch(&item.path),
+            Mode::Manage => bail!("No application configured for this file"),
             Mode::Open => self.accept(ctx, vec![item]),
             Mode::Save => {
                 self.dialog.name = item.name().to_owned();
@@ -412,11 +408,6 @@ impl Files {
                 self.reload(Some(&name))?;
             }
             (_, Key::Delete) if manager => self.confirm = Some(Confirm::Delete(self.selection()?)),
-            (true, Key::E) if manager => {
-                let item = self.current()?;
-                item.validate(false)?;
-                self.launch(&item.path)?;
-            }
             (true, Key::T) if manager => {
                 Self::spawn(Command::new("terminal").arg(ops::resolve(&self.folder)?))?
             }
