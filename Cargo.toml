@@ -1,10 +1,15 @@
 [package]
-name = "files"
+name = "drawer"
 version = "0.1.0"
 edition = "2024"
+description = "A Wayland file manager and FileChooser portal using egui and Vulkan"
+repository = "https://github.com/dsoyet/files"
+license = "GPL-3.0-or-later"
+readme = "README.md"
+include = ["/*.rs", "/README.md", "/Cargo.lock", "/LICENSE"]
 
 [[bin]]
-name = "files"
+name = "drawer"
 path = "main.rs"
 
 [dependencies]
@@ -25,9 +30,6 @@ wayland-client = { version = "0.31", features = ["system"] }
 wayland-protocols = { version = "0.32", features = ["client", "unstable"] }
 wgpu = { version = "30", default-features = false, features = ["vulkan"] }
 zbus = "5"
-
-[patch.crates-io]
-wgpu-hal = { git = "https://github.com/dsoyet/wgpu-hal", rev = "b3caa464ee4ca8d8123c97bcdeec93f727581f8b" }
 
 [profile.release]
 opt-level = 1

@@ -136,7 +136,7 @@ impl Files {
 
     fn heading(&mut self, ui: &mut Ui) {
         let mode = match self.dialog.mode {
-            Mode::Manage => "Files",
+            Mode::Manage => "Drawer",
             Mode::Directory => "Choose folder",
             Mode::Open if self.dialog.multiple => "Open files",
             Mode::Open => "Open file",

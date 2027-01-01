@@ -575,6 +575,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
+name = "drawer"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-channel",
+ "async-process",
+ "chrono",
+ "eframe",
+ "futures-lite",
+ "glob",
+ "mime_guess",
+ "raw-window-handle",
+ "rustix 1.1.7",
+ "serde",
+ "serde_json",
+ "url",
+ "wayland-client",
+ "wayland-protocols",
+ "wgpu",
+ "zbus",
+]
+
+[[package]]
 name = "ecolor"
 version = "0.38.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -850,29 +873,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.12",
-]
-
-[[package]]
-name = "files"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "async-channel",
- "async-process",
- "chrono",
- "eframe",
- "futures-lite",
- "glob",
- "mime_guess",
- "raw-window-handle",
- "rustix 1.1.7",
- "serde",
- "serde_json",
- "url",
- "wayland-client",
- "wayland-protocols",
- "wgpu",
- "zbus",
 ]
 
 [[package]]
@@ -3225,7 +3225,8 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "30.0.2"
-source = "git+https://github.com/dsoyet/wgpu-hal?rev=b3caa464ee4ca8d8123c97bcdeec93f727581f8b#b3caa464ee4ca8d8123c97bcdeec93f727581f8b"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a57452fe453658e141aafdb09de1028afa498805fab518238ddf372a518813ff"
 dependencies = [
  "android_system_properties",
  "arrayvec",

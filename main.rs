@@ -17,7 +17,7 @@ use std::{
 fn main() -> Result<()> {
     ensure!(
         !rustix::process::geteuid().is_root(),
-        "Start Files as the desktop user"
+        "Start Drawer as the desktop user"
     );
     let args = env::args().skip(1).collect::<Vec<_>>();
     let dialog: Dialog = match args.as_slice() {
@@ -28,11 +28,11 @@ fn main() -> Result<()> {
             folder: folder.into(),
             ..Dialog::default()
         },
-        _ => bail!("Usage: files [DIRECTORY]"),
+        _ => bail!("Usage: drawer [DIRECTORY] | drawer --portal"),
     };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_app_id("files")
+            .with_app_id("drawer")
             .with_inner_size([800., 570.])
             .with_min_inner_size([440., 320.]),
         clipboard_shortcuts: false,
@@ -41,7 +41,7 @@ fn main() -> Result<()> {
     let picker = dialog.mode != Mode::Manage;
     let (send, recv) = std::sync::mpsc::channel();
     eframe::run_native(
-        if picker { "Choose files" } else { "Files" },
+        if picker { "Choose files" } else { "Drawer" },
         options,
         Box::new(move |cc| Ok(Box::new(Files::new(cc, dialog, send)?))),
     )
@@ -311,7 +311,7 @@ impl Files {
                 ["mp4", "mkv", "webm"].iter().any(|s| ext.eq_ignore_ascii_case(std::ffi::OsStr::new(s)))
             }) => {
                 ensure!(item.meta.is_file(), "Select a video file");
-                Self::spawn(Command::new("player").arg(&item.path))
+                Self::spawn(Command::new("showtime").arg(&item.path))
             }
             Mode::Manage => bail!("No application configured for this file"),
             Mode::Open => self.accept(ctx, vec![item]),
@@ -409,7 +409,7 @@ impl Files {
             }
             (_, Key::Delete) if manager => self.confirm = Some(Confirm::Delete(self.selection()?)),
             (true, Key::T) if manager => {
-                Self::spawn(Command::new("terminal").arg(ops::resolve(&self.folder)?))?
+                Self::spawn(Command::new("keycap").arg(ops::resolve(&self.folder)?))?
             }
             _ => (),
         }
